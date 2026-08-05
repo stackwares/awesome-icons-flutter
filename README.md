@@ -1,37 +1,74 @@
 # awesome_icons
 
-Private reusable Font Awesome icon-font assets for Flutter.
+Reusable Font Awesome 7.3 icon-font assets for Flutter, with type-safe
+constants for every glyph included in every bundled font family.
 
-## Install locally
+## Install
 
-Place this package alongside a Flutter project and add the following to that
-project's `pubspec.yaml`:
+Add the package from Git:
 
 ```yaml
 dependencies:
   awesome_icons:
-    path: ../awesome_icons
+    git:
+      url: https://github.com/stackwares/awesome-icons-flutter.git
+      ref: main
 ```
 
+Then run `flutter pub get`.
+
 ## Use an icon
+
+Import the package and select an explicit style-qualified constant:
 
 ```dart
 import 'package:awesome_icons/awesome_icons.dart';
 
-final userIcon = AwesomeIconData.create(
-  0xf2b9,
-  fontFamily: AwesomeIconFonts.solid900,
+Icon(AwesomeIcons.jellyRegularStar);
+Icon(AwesomeIcons.solidStar);
+AwesomeIcon(
+  AwesomeIcons.duotoneRegularStar,
+  color: const Color(0xff7c3aed),
+  secondaryColor: const Color(0xffc4b5fd),
 );
-
-// Example: Icon(userIcon)
+AwesomeIcon(AwesomeIcons.sharpDuotoneSolidStar);
+AwesomeIcon(AwesomeIcons.slabPressDuoRegularStar);
 ```
 
-Use a codepoint from the Font Awesome metadata that matches the selected
-typeface. This package deliberately does not guess glyph names or codepoints.
+`AwesomeIcon` works like Flutter's `Icon`, and additionally draws both layers
+of every bundled `Duo` and `Duotone` face. A missing `secondaryColor` uses the
+primary color at 40% opacity. Non-layered faces can use either `Icon` or
+`AwesomeIcon`.
+
+The style prefix matches `AwesomeIconFonts`: for example,
+`jellyRegular`, `duotoneRegular`, `sharpDuotoneSolid`, and
+`utilityDuoSemibold`. The legacy unqualified names are not available.
+
+For a glyph that is not part of Font Awesome's canonical metadata, use an
+explicit codepoint:
+
+```dart
+final customIcon = AwesomeIconData.create(
+  0xf005,
+  fontFamily: AwesomeIconFonts.jellyRegular400,
+);
+```
+
+## Regenerate the catalog
+
+`tool/fontawesome-7.3.0-icons.json` is the vendored Font Awesome 7.3 metadata.
+The generator reads the actual font cmap tables, so it emits a constant only
+when the glyph is present in that bundled font.
+
+After changing a font asset or updating the matching metadata, run:
+
+```bash
+dart run tool/generate_icons.dart
+dart format lib tool test
+flutter test
+```
 
 ## License and distribution
 
-This package contains nonstandard Font Awesome style families. It is marked
-`publish_to: none` and is intended for private local use only. Confirm your
-Font Awesome license before copying, publishing, or redistributing these font
-assets.
+Some bundled Font Awesome style families are nonstandard. Confirm your Font
+Awesome license before copying, publishing, or redistributing these assets.
