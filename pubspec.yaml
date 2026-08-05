@@ -1,0 +1,94 @@
+name: awesome_icons
+description: Private reusable Font Awesome icon-font assets for Flutter projects.
+version: 7.3.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: '>=1.17.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    - family: Awesome Icons Brands 400
+      fonts: [{asset: assets/fonts/fa-brands-400.otf}]
+    - family: Awesome Icons Chisel Regular 400
+      fonts: [{asset: assets/fonts/fa-chisel-regular-400.otf}]
+    - family: Awesome Icons Duotone 900
+      fonts: [{asset: assets/fonts/fa-duotone-900.otf}]
+    - family: Awesome Icons Duotone Light 300
+      fonts: [{asset: assets/fonts/fa-duotone-light-300.otf}]
+    - family: Awesome Icons Duotone Regular 400
+      fonts: [{asset: assets/fonts/fa-duotone-regular-400.otf}]
+    - family: Awesome Icons Duotone Thin 100
+      fonts: [{asset: assets/fonts/fa-duotone-thin-100.otf}]
+    - family: Awesome Icons Etch Solid 900
+      fonts: [{asset: assets/fonts/fa-etch-solid-900.otf}]
+    - family: Awesome Icons Graphite Thin 100
+      fonts: [{asset: assets/fonts/fa-graphite-thin-100.otf}]
+    - family: Awesome Icons Jelly Duo Regular 400
+      fonts: [{asset: assets/fonts/fa-jelly-duo-regular-400.otf}]
+    - family: Awesome Icons Jelly Fill Regular 400
+      fonts: [{asset: assets/fonts/fa-jelly-fill-regular-400.otf}]
+    - family: Awesome Icons Jelly Regular 400
+      fonts: [{asset: assets/fonts/fa-jelly-regular-400.otf}]
+    - family: Awesome Icons Light 300
+      fonts: [{asset: assets/fonts/fa-light-300.otf}]
+    - family: Awesome Icons Mosaic Solid 900
+      fonts: [{asset: assets/fonts/fa-mosaic-solid-900.otf}]
+    - family: Awesome Icons Notdog Duo Solid 900
+      fonts: [{asset: assets/fonts/fa-notdog-duo-solid-900.otf}]
+    - family: Awesome Icons Notdog Solid 900
+      fonts: [{asset: assets/fonts/fa-notdog-solid-900.otf}]
+    - family: Awesome Icons Pixel Regular 400
+      fonts: [{asset: assets/fonts/fa-pixel-regular-400.otf}]
+    - family: Awesome Icons Regular 400
+      fonts: [{asset: assets/fonts/fa-regular-400.otf}]
+    - family: Awesome Icons Sharp Duotone Light 300
+      fonts: [{asset: assets/fonts/fa-sharp-duotone-light-300.otf}]
+    - family: Awesome Icons Sharp Duotone Regular 400
+      fonts: [{asset: assets/fonts/fa-sharp-duotone-regular-400.otf}]
+    - family: Awesome Icons Sharp Duotone Solid 900
+      fonts: [{asset: assets/fonts/fa-sharp-duotone-solid-900.otf}]
+    - family: Awesome Icons Sharp Duotone Thin 100
+      fonts: [{asset: assets/fonts/fa-sharp-duotone-thin-100.otf}]
+    - family: Awesome Icons Sharp Light 300
+      fonts: [{asset: assets/fonts/fa-sharp-light-300.otf}]
+    - family: Awesome Icons Sharp Regular 400
+      fonts: [{asset: assets/fonts/fa-sharp-regular-400.otf}]
+    - family: Awesome Icons Sharp Solid 900
+      fonts: [{asset: assets/fonts/fa-sharp-solid-900.otf}]
+    - family: Awesome Icons Sharp Thin 100
+      fonts: [{asset: assets/fonts/fa-sharp-thin-100.otf}]
+    - family: Awesome Icons Slab Duo Regular 400
+      fonts: [{asset: assets/fonts/fa-slab-duo-regular-400.otf}]
+    - family: Awesome Icons Slab Press Duo Regular 400
+      fonts: [{asset: assets/fonts/fa-slab-press-duo-regular-400.otf}]
+    - family: Awesome Icons Slab Press Regular 400
+      fonts: [{asset: assets/fonts/fa-slab-press-regular-400.otf}]
+    - family: Awesome Icons Slab Regular 400
+      fonts: [{asset: assets/fonts/fa-slab-regular-400.otf}]
+    - family: Awesome Icons Solid 900
+      fonts: [{asset: assets/fonts/fa-solid-900.otf}]
+    - family: Awesome Icons Thin 100
+      fonts: [{asset: assets/fonts/fa-thin-100.otf}]
+    - family: Awesome Icons Thumbprint Light 300
+      fonts: [{asset: assets/fonts/fa-thumbprint-light-300.otf}]
+    - family: Awesome Icons Utility Duo Semibold 600
+      fonts: [{asset: assets/fonts/fa-utility-duo-semibold-600.otf}]
+    - family: Awesome Icons Utility Fill Semibold 600
+      fonts: [{asset: assets/fonts/fa-utility-fill-semibold-600.otf}]
+    - family: Awesome Icons Utility Semibold 600
+      fonts: [{asset: assets/fonts/fa-utility-semibold-600.otf}]
+    - family: Awesome Icons Vellum Solid 900
+      fonts: [{asset: assets/fonts/fa-vellum-solid-900.otf}]
+    - family: Awesome Icons Whiteboard Semibold 600
+      fonts: [{asset: assets/fonts/fa-whiteboard-semibold-600.otf}]
