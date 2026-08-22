@@ -6,6 +6,22 @@ const _metadataPath = 'tool/fontawesome-7.3.0-icons.json';
 const _outputPath = 'lib/src/generated_awesome_icons.dart';
 const _libraryPath = 'lib/awesome_icons.dart';
 
+const _layeredFontFields = <String>{
+  'duotone900',
+  'duotoneLight300',
+  'duotoneRegular400',
+  'duotoneThin100',
+  'jellyDuoRegular400',
+  'notdogDuoSolid900',
+  'sharpDuotoneLight300',
+  'sharpDuotoneRegular400',
+  'sharpDuotoneSolid900',
+  'sharpDuotoneThin100',
+  'slabDuoRegular400',
+  'slabPressDuoRegular400',
+  'utilityDuoSemibold600',
+};
+
 const _fonts = <_FontSpec>[
   _FontSpec('brands400', 'assets/fonts/fa-brands-400.otf', 'brands'),
   _FontSpec(
@@ -178,7 +194,7 @@ void main() {
   }
 
   final buffer = StringBuffer(
-    '''// GENERATED CODE - DO NOT MODIFY BY HAND.\n// Run: dart run tool/generate_icons.dart\n\npart of '../awesome_icons.dart';\n\n/// Style-qualified icon constants generated from Font Awesome 7.3 metadata.\nabstract final class AwesomeIcons {\n''',
+    '''// GENERATED CODE - DO NOT MODIFY BY HAND.\n// Run: dart run tool/generate_icons.dart\n\npart of '../awesome_icons.dart';\n\n/// Style-qualified icon constants generated from Font Awesome 7.3 metadata.\n@staticIconProvider\nabstract final class AwesomeIcons {\n''',
   );
   var count = 0;
   for (final font in _fonts) {
@@ -191,13 +207,35 @@ void main() {
             )
             .toList()
           ..sort();
+    final isLayered = _layeredFontFields.contains(font.fontField);
     for (final codePoint in codePoints) {
       final name = '${font.prefix}${_upperCamel(namesByCodePoint[codePoint]!)}';
-      buffer.writeln('  static const IconData $name = IconData(');
-      buffer.writeln('    0x${codePoint.toRadixString(16)},');
-      buffer.writeln('    fontFamily: AwesomeIconFonts.${font.fontField},');
-      buffer.writeln('    fontPackage: awesomeIconsPackage,');
-      buffer.writeln('  );');
+      if (isLayered) {
+        buffer.writeln(
+          '  static const AwesomeIconData $name = AwesomeIconData(',
+        );
+        buffer.writeln('    IconData(');
+        buffer.writeln('      0x${codePoint.toRadixString(16)},');
+        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
+        buffer.writeln('      fontPackage: awesomeIconsPackage,');
+        buffer.writeln('    ),');
+        buffer.writeln('    secondary: IconData(');
+        buffer.writeln('      0x${(codePoint + 0x100000).toRadixString(16)},');
+        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
+        buffer.writeln('      fontPackage: awesomeIconsPackage,');
+        buffer.writeln('    ),');
+        buffer.writeln('  );');
+      } else {
+        buffer.writeln(
+          '  static const AwesomeIconData $name = AwesomeIconData(',
+        );
+        buffer.writeln('    IconData(');
+        buffer.writeln('      0x${codePoint.toRadixString(16)},');
+        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
+        buffer.writeln('      fontPackage: awesomeIconsPackage,');
+        buffer.writeln('    ),');
+        buffer.writeln('  );');
+      }
       count++;
     }
   }

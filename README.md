@@ -68,7 +68,15 @@ dart format lib tool test
 flutter test
 ```
 
+## Tree-shaking support
+
+`awesome_icons` fully supports Flutter's icon font tree-shaking:
+- All bundled glyphs are declared as `static const AwesomeIconData` under `@staticIconProvider`.
+- `AwesomeIconData` extends Flutter's `IconData`, allowing Flutter's `const_finder` and `IconTreeShaker` to automatically discover used icons and subset font assets during release and profile builds.
+- You do **not** need to pass `--no-tree-shake-icons` when building your application.
+
 ## License and distribution
 
 Some bundled Font Awesome style families are nonstandard. Confirm your Font
 Awesome license before copying, publishing, or redistributing these assets.
+

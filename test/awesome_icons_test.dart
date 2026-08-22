@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('catalog is package-qualified for every bundled font family', () {
-    final representatives = <(IconData, String)>[
+    final representatives = <(AwesomeIconData, String)>[
       (AwesomeIcons.brandsGithub, AwesomeIconFonts.brands400),
       (AwesomeIcons.chiselRegularStar, AwesomeIconFonts.chiselRegular400),
       (AwesomeIcons.duotoneStar, AwesomeIconFonts.duotone900),
@@ -83,6 +83,21 @@ void main() {
   });
 
   test('custom icon data remains package-qualified', () {
+    const icon = AwesomeIconData(
+      IconData(
+        0xf005,
+        fontFamily: AwesomeIconFonts.jellyRegular400,
+        fontPackage: awesomeIconsPackage,
+      ),
+    );
+
+    expect(icon.codePoint, 0xf005);
+    expect(icon.fontFamily, AwesomeIconFonts.jellyRegular400);
+    expect(icon.fontPackage, awesomeIconsPackage);
+    expect(icon.secondary, isNull);
+  });
+
+  test('AwesomeIconData.create helper creates valid IconData', () {
     final icon = AwesomeIconData.create(
       0xf005,
       fontFamily: AwesomeIconFonts.jellyRegular400,
@@ -91,6 +106,42 @@ void main() {
     expect(icon.codePoint, 0xf005);
     expect(icon.fontFamily, AwesomeIconFonts.jellyRegular400);
     expect(icon.fontPackage, awesomeIconsPackage);
+    expect(icon.secondary, isNull);
+  });
+
+  test('layered icon data carries a secondary glyph', () {
+    const icon = AwesomeIconData(
+      IconData(
+        0xf005,
+        fontFamily: AwesomeIconFonts.jellyDuoRegular400,
+        fontPackage: awesomeIconsPackage,
+      ),
+      secondary: IconData(
+        0x10f005,
+        fontFamily: AwesomeIconFonts.jellyDuoRegular400,
+        fontPackage: awesomeIconsPackage,
+      ),
+    );
+
+    expect(icon.codePoint, 0xf005);
+    expect(icon.secondary!.codePoint, 0x10f005);
+    expect(icon.secondary!.fontFamily, AwesomeIconFonts.jellyDuoRegular400);
+    expect(icon.secondary!.fontPackage, awesomeIconsPackage);
+  });
+
+  testWidgets('standard Flutter Icon widget accepts AwesomeIconData.primary', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Icon(AwesomeIcons.jellyRegularStar.primary),
+      ),
+    );
+
+    expect(find.byType(Icon), findsOneWidget);
+    final iconWidget = tester.widget<Icon>(find.byType(Icon));
+    expect(iconWidget.icon, equals(AwesomeIcons.jellyRegularStar.primary));
   });
 
   testWidgets('AwesomeIcon renders a normal face as one icon', (tester) async {
@@ -126,7 +177,7 @@ void main() {
     expect(icons, hasLength(2));
     expect(icons.first.icon!.codePoint, 0x10f005);
     expect(icons.first.color, secondary);
-    expect(icons.last.icon, AwesomeIcons.duotoneRegularStar);
+    expect(icons.last.icon, AwesomeIcons.duotoneRegularStar.primary);
     expect(icons.last.color, primary);
   });
 

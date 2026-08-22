@@ -1,6 +1,3 @@
-// This helper deliberately creates IconData from caller-provided values.
-// ignore_for_file: non_const_argument_for_const_parameter
-
 import 'package:flutter/widgets.dart';
 
 part 'src/generated_awesome_icons.dart';
@@ -75,18 +72,60 @@ abstract final class AwesomeIconFonts {
       _layeredFamilies.contains(fontFamily);
 }
 
-/// Creates [IconData] values backed by fonts bundled with `awesome_icons`.
+/// Describes an icon backed by a font bundled with `awesome_icons`.
 ///
-/// The [codePoint] must be obtained from the metadata for the chosen font.
-abstract final class AwesomeIconData {
-  /// Creates an icon in [fontFamily] from a Unicode [codePoint].
-  static IconData create(int codePoint, {required String fontFamily}) {
-    return IconData(
-      codePoint,
-      fontFamily: fontFamily,
-      fontPackage: awesomeIconsPackage,
+/// Layered [AwesomeIconFonts] families carry both a primary glyph and a
+/// secondary glyph. Single-style families carry only [primary].
+final class AwesomeIconData {
+  /// Creates icon data for a bundled font.
+  ///
+  /// [secondary] is optional and represents the secondary glyph for Duo and
+  /// Duotone layered families.
+  const AwesomeIconData(this.primary, {this.secondary});
+
+  /// Creates an icon data instance with an explicit [codePoint] and [fontFamily].
+  ///
+  /// Note: Dynamically created [IconData] cannot be tracked by Flutter's
+  /// compile-time icon tree-shaker. Prefer using static constant members
+  /// from [AwesomeIcons] when possible.
+  factory AwesomeIconData.create(
+    int codePoint, {
+    required String fontFamily,
+    String fontPackage = awesomeIconsPackage,
+    bool matchTextDirection = false,
+    IconData? secondary,
+  }) {
+    return AwesomeIconData(
+      IconData(
+        // ignore: non_const_argument_for_const_parameter
+        codePoint,
+        // ignore: non_const_argument_for_const_parameter
+        fontFamily: fontFamily,
+        // ignore: non_const_argument_for_const_parameter
+        fontPackage: fontPackage,
+        matchTextDirection: matchTextDirection,
+      ),
+      secondary: secondary,
     );
   }
+
+  /// The primary glyph.
+  final IconData primary;
+
+  /// The secondary glyph for Duo and Duotone faces.
+  final IconData? secondary;
+
+  /// The primary glyph's Unicode code point.
+  int get codePoint => primary.codePoint;
+
+  /// The primary glyph's font family.
+  String? get fontFamily => primary.fontFamily;
+
+  /// The package that owns the primary glyph's font.
+  String? get fontPackage => primary.fontPackage;
+
+  /// Whether this icon should match text direction.
+  bool get matchTextDirection => primary.matchTextDirection;
 }
 
 /// Renders a bundled Duo or Duotone icon with its primary and secondary layers.
@@ -107,7 +146,7 @@ class AwesomeIcon extends StatelessWidget {
   });
 
   /// The icon to display.
-  final IconData? icon;
+  final AwesomeIconData? icon;
 
   /// The icon's size.
   final double? size;
@@ -130,9 +169,9 @@ class AwesomeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
-    if (icon == null || !AwesomeIconFonts.isLayered(icon.fontFamily)) {
+    if (icon == null) {
       return Icon(
-        icon,
+        null,
         size: size,
         color: color,
         semanticLabel: semanticLabel,
@@ -141,29 +180,36 @@ class AwesomeIcon extends StatelessWidget {
       );
     }
 
+    if (!AwesomeIconFonts.isLayered(icon.fontFamily)) {
+      return Icon(
+        icon.primary,
+        size: size,
+        color: color,
+        semanticLabel: semanticLabel,
+        textDirection: textDirection,
+        applyTextScaling: applyTextScaling,
+      );
+    }
+
+    final secondary = icon.secondary ?? icon.primary;
     final baseColor = color ?? IconTheme.of(context).color;
-    final secondary =
+    final secondaryLayerColor =
         secondaryColor ?? baseColor?.withValues(alpha: baseColor.a * 0.4);
-    final secondaryIcon = IconData(
-      icon.codePoint + 0x100000,
-      fontFamily: icon.fontFamily,
-      fontPackage: awesomeIconsPackage,
-    );
 
     return Stack(
       alignment: Alignment.center,
       children: [
         ExcludeSemantics(
           child: Icon(
-            secondaryIcon,
+            secondary,
             size: size,
-            color: secondary,
+            color: secondaryLayerColor,
             textDirection: textDirection,
             applyTextScaling: applyTextScaling,
           ),
         ),
         Icon(
-          icon,
+          icon.primary,
           size: size,
           color: color,
           semanticLabel: semanticLabel,
