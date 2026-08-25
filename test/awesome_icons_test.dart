@@ -82,23 +82,21 @@ void main() {
     expect(catalog, isNot(contains('static const IconData github =')));
   });
 
-  test('custom icon data remains package-qualified', () {
-    const icon = AwesomeIconData(
-      IconData(
-        0xf005,
-        fontFamily: AwesomeIconFonts.jellyRegular400,
-        fontPackage: awesomeIconsPackage,
-      ),
-    );
+  test('package sources do not construct Flutter IconData', () {
+    final catalog = File(
+      'lib/src/generated_awesome_icons.dart',
+    ).readAsStringSync();
+    final library = File('lib/awesome_icons.dart').readAsStringSync();
+    final flutterIconData = RegExp(r'(?<![A-Za-z])IconData\(');
 
-    expect(icon.codePoint, 0xf005);
-    expect(icon.fontFamily, AwesomeIconFonts.jellyRegular400);
-    expect(icon.fontPackage, awesomeIconsPackage);
-    expect(icon.secondary, isNull);
+    expect(catalog, isNot(contains('@staticIconProvider')));
+    expect(library, isNot(contains('@staticIconProvider')));
+    expect(flutterIconData.hasMatch(catalog), isFalse);
+    expect(flutterIconData.hasMatch(library), isFalse);
   });
 
-  test('AwesomeIconData.create helper creates valid IconData', () {
-    final icon = AwesomeIconData.create(
+  test('custom icon data remains package-qualified', () {
+    const icon = AwesomeIconData(
       0xf005,
       fontFamily: AwesomeIconFonts.jellyRegular400,
     );
@@ -106,45 +104,22 @@ void main() {
     expect(icon.codePoint, 0xf005);
     expect(icon.fontFamily, AwesomeIconFonts.jellyRegular400);
     expect(icon.fontPackage, awesomeIconsPackage);
-    expect(icon.secondary, isNull);
+    expect(icon.secondaryCodePoint, isNull);
   });
 
-  test('layered icon data carries a secondary glyph', () {
+  test('layered icon data derives a secondary glyph', () {
     const icon = AwesomeIconData(
-      IconData(
-        0xf005,
-        fontFamily: AwesomeIconFonts.jellyDuoRegular400,
-        fontPackage: awesomeIconsPackage,
-      ),
-      secondary: IconData(
-        0x10f005,
-        fontFamily: AwesomeIconFonts.jellyDuoRegular400,
-        fontPackage: awesomeIconsPackage,
-      ),
+      0xf005,
+      fontFamily: AwesomeIconFonts.jellyDuoRegular400,
     );
 
     expect(icon.codePoint, 0xf005);
-    expect(icon.secondary!.codePoint, 0x10f005);
-    expect(icon.secondary!.fontFamily, AwesomeIconFonts.jellyDuoRegular400);
-    expect(icon.secondary!.fontPackage, awesomeIconsPackage);
+    expect(icon.secondaryCodePoint, 0x10f005);
+    expect(icon.fontFamily, AwesomeIconFonts.jellyDuoRegular400);
+    expect(icon.fontPackage, awesomeIconsPackage);
   });
 
-  testWidgets('standard Flutter Icon widget accepts AwesomeIconData.primary', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Icon(AwesomeIcons.jellyRegularStar.primary),
-      ),
-    );
-
-    expect(find.byType(Icon), findsOneWidget);
-    final iconWidget = tester.widget<Icon>(find.byType(Icon));
-    expect(iconWidget.icon, equals(AwesomeIcons.jellyRegularStar.primary));
-  });
-
-  testWidgets('AwesomeIcon renders a normal face as one icon', (tester) async {
+  testWidgets('AwesomeIcon renders a normal face as one glyph', (tester) async {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
@@ -153,7 +128,18 @@ void main() {
     );
 
     expect(find.byType(Stack), findsNothing);
-    expect(find.byType(Icon), findsOneWidget);
+    expect(find.byType(Icon), findsNothing);
+    expect(find.byType(RichText), findsOneWidget);
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final span = richText.text as TextSpan;
+    expect(
+      span.text,
+      String.fromCharCode(AwesomeIcons.jellyRegularStar.codePoint),
+    );
+    expect(
+      span.style!.fontFamily,
+      'packages/$awesomeIconsPackage/${AwesomeIconFonts.jellyRegular400}',
+    );
   });
 
   testWidgets('AwesomeIcon renders Duotone primary and secondary layers', (
@@ -172,13 +158,17 @@ void main() {
       ),
     );
 
-    final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
+    final spans = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((richText) => richText.text as TextSpan)
+        .toList();
     expect(find.byType(Stack), findsOneWidget);
-    expect(icons, hasLength(2));
-    expect(icons.first.icon!.codePoint, 0x10f005);
-    expect(icons.first.color, secondary);
-    expect(icons.last.icon, AwesomeIcons.duotoneRegularStar.primary);
-    expect(icons.last.color, primary);
+    expect(find.byType(Icon), findsNothing);
+    expect(spans, hasLength(2));
+    expect(spans.first.text, String.fromCharCode(0x10f005));
+    expect(spans.first.style!.color, secondary);
+    expect(spans.last.text, String.fromCharCode(0xf005));
+    expect(spans.last.style!.color, primary);
   });
 
   testWidgets('AwesomeIcon renders Duo families as layered icons', (
@@ -191,13 +181,19 @@ void main() {
       ),
     );
 
-    final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
+    final spans = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((richText) => richText.text as TextSpan)
+        .toList();
     expect(
       AwesomeIconFonts.isLayered(AwesomeIconFonts.jellyDuoRegular400),
       isTrue,
     );
-    expect(icons, hasLength(2));
-    expect(icons.first.icon!.fontFamily, AwesomeIconFonts.jellyDuoRegular400);
-    expect(icons.first.icon!.codePoint, 0x10f005);
+    expect(spans, hasLength(2));
+    expect(
+      spans.first.style!.fontFamily,
+      'packages/$awesomeIconsPackage/${AwesomeIconFonts.jellyDuoRegular400}',
+    );
+    expect(spans.first.text, String.fromCharCode(0x10f005));
   });
 }

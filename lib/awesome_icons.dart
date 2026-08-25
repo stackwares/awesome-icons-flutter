@@ -68,70 +68,46 @@ abstract final class AwesomeIconFonts {
   };
 
   /// Whether [fontFamily] has a primary and secondary icon layer.
-  static bool isLayered(String? fontFamily) =>
+  static bool isLayered(String fontFamily) =>
       _layeredFamilies.contains(fontFamily);
 }
 
-/// Describes an icon backed by a font bundled with `awesome_icons`.
+/// A glyph in a font bundled with `awesome_icons`.
 ///
-/// Layered [AwesomeIconFonts] families carry both a primary glyph and a
-/// secondary glyph. Single-style families carry only [primary].
+/// This type does not wrap Flutter [IconData], so these fonts stay out of
+/// Flutter's icon tree-shaker. Paint it with [AwesomeIcon].
+///
+/// Duo and Duotone families expose a secondary glyph at
+/// `codePoint + 0x100000`.
 final class AwesomeIconData {
-  /// Creates icon data for a bundled font.
-  ///
-  /// [secondary] is optional and represents the secondary glyph for Duo and
-  /// Duotone layered families.
-  const AwesomeIconData(this.primary, {this.secondary});
-
-  /// Creates an icon data instance with an explicit [codePoint] and [fontFamily].
-  ///
-  /// Note: Dynamically created [IconData] cannot be tracked by Flutter's
-  /// compile-time icon tree-shaker. Prefer using static constant members
-  /// from [AwesomeIcons] when possible.
-  factory AwesomeIconData.create(
-    int codePoint, {
-    required String fontFamily,
-    String fontPackage = awesomeIconsPackage,
-    bool matchTextDirection = false,
-    IconData? secondary,
-  }) {
-    return AwesomeIconData(
-      IconData(
-        // ignore: non_const_argument_for_const_parameter
-        codePoint,
-        // ignore: non_const_argument_for_const_parameter
-        fontFamily: fontFamily,
-        // ignore: non_const_argument_for_const_parameter
-        fontPackage: fontPackage,
-        matchTextDirection: matchTextDirection,
-      ),
-      secondary: secondary,
-    );
-  }
-
-  /// The primary glyph.
-  final IconData primary;
-
-  /// The secondary glyph for Duo and Duotone faces.
-  final IconData? secondary;
+  /// Creates a glyph for a bundled font.
+  const AwesomeIconData(
+    this.codePoint, {
+    required this.fontFamily,
+    this.fontPackage = awesomeIconsPackage,
+    this.matchTextDirection = false,
+  });
 
   /// The primary glyph's Unicode code point.
-  int get codePoint => primary.codePoint;
+  final int codePoint;
 
-  /// The primary glyph's font family.
-  String? get fontFamily => primary.fontFamily;
+  /// The font family that contains this glyph.
+  final String fontFamily;
 
-  /// The package that owns the primary glyph's font.
-  String? get fontPackage => primary.fontPackage;
+  /// The package that owns [fontFamily].
+  final String fontPackage;
 
-  /// Whether this icon should match text direction.
-  bool get matchTextDirection => primary.matchTextDirection;
+  /// Whether this icon should flip in right-to-left layouts.
+  final bool matchTextDirection;
+
+  /// The secondary glyph code point for Duo and Duotone faces.
+  int? get secondaryCodePoint =>
+      AwesomeIconFonts.isLayered(fontFamily) ? codePoint + 0x100000 : null;
 }
 
 /// Renders a bundled Duo or Duotone icon with its primary and secondary layers.
 ///
-/// Icons from any other font family are rendered exactly like Flutter's
-/// standard [Icon] widget, which lets the same widget safely render brands.
+/// Icons from any other font family are rendered as a single glyph.
 class AwesomeIcon extends StatelessWidget {
   /// Creates an icon, rendering both layers for a bundled layered face.
   const AwesomeIcon(
@@ -168,31 +144,38 @@ class AwesomeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(textDirection != null || debugCheckHasDirectionality(context));
+    final resolvedDirection = textDirection ?? Directionality.of(context);
+    final iconTheme = IconTheme.of(context);
+    final applyScaling =
+        applyTextScaling ?? iconTheme.applyTextScaling ?? false;
+    final tentativeSize = size ?? iconTheme.size ?? kDefaultFontSize;
+    final iconSize = applyScaling
+        ? MediaQuery.textScalerOf(context).scale(tentativeSize)
+        : tentativeSize;
+
     final icon = this.icon;
     if (icon == null) {
-      return Icon(
-        null,
-        size: size,
-        color: color,
-        semanticLabel: semanticLabel,
-        textDirection: textDirection,
-        applyTextScaling: applyTextScaling,
+      return Semantics(
+        label: semanticLabel,
+        child: SizedBox(width: iconSize, height: iconSize),
       );
     }
 
-    if (!AwesomeIconFonts.isLayered(icon.fontFamily)) {
-      return Icon(
-        icon.primary,
-        size: size,
+    final secondaryCodePoint = icon.secondaryCodePoint;
+    if (secondaryCodePoint == null) {
+      return _glyph(
+        icon: icon,
+        codePoint: icon.codePoint,
+        iconSize: iconSize,
         color: color,
+        iconTheme: iconTheme,
+        textDirection: resolvedDirection,
         semanticLabel: semanticLabel,
-        textDirection: textDirection,
-        applyTextScaling: applyTextScaling,
       );
     }
 
-    final secondary = icon.secondary ?? icon.primary;
-    final baseColor = color ?? IconTheme.of(context).color;
+    final baseColor = color ?? iconTheme.color;
     final secondaryLayerColor =
         secondaryColor ?? baseColor?.withValues(alpha: baseColor.a * 0.4);
 
@@ -200,23 +183,78 @@ class AwesomeIcon extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         ExcludeSemantics(
-          child: Icon(
-            secondary,
-            size: size,
+          child: _glyph(
+            icon: icon,
+            codePoint: secondaryCodePoint,
+            iconSize: iconSize,
             color: secondaryLayerColor,
-            textDirection: textDirection,
-            applyTextScaling: applyTextScaling,
+            iconTheme: iconTheme,
+            textDirection: resolvedDirection,
           ),
         ),
-        Icon(
-          icon.primary,
-          size: size,
+        _glyph(
+          icon: icon,
+          codePoint: icon.codePoint,
+          iconSize: iconSize,
           color: color,
+          iconTheme: iconTheme,
+          textDirection: resolvedDirection,
           semanticLabel: semanticLabel,
-          textDirection: textDirection,
-          applyTextScaling: applyTextScaling,
         ),
       ],
+    );
+  }
+
+  Widget _glyph({
+    required AwesomeIconData icon,
+    required int codePoint,
+    required double iconSize,
+    required Color? color,
+    required IconThemeData iconTheme,
+    required TextDirection textDirection,
+    String? semanticLabel,
+  }) {
+    final iconOpacity = iconTheme.opacity ?? 1.0;
+    var iconColor = color ?? iconTheme.color;
+    if (iconColor != null && iconOpacity != 1.0) {
+      iconColor = iconColor.withValues(alpha: iconColor.a * iconOpacity);
+    }
+
+    Widget iconWidget = RichText(
+      overflow: TextOverflow.visible,
+      textDirection: textDirection,
+      text: TextSpan(
+        text: String.fromCharCode(codePoint),
+        style: TextStyle(
+          inherit: false,
+          color: iconColor,
+          fontSize: iconSize,
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          height: 1.0,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+      ),
+    );
+
+    if (icon.matchTextDirection && textDirection == TextDirection.rtl) {
+      iconWidget = Transform(
+        transform: Matrix4.identity()..scaleByDouble(-1.0, 1.0, 1.0, 1),
+        alignment: Alignment.center,
+        transformHitTests: false,
+        child: iconWidget,
+      );
+    }
+
+    return Semantics(
+      label: semanticLabel,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: iconSize,
+          height: iconSize,
+          child: Center(child: iconWidget),
+        ),
+      ),
     );
   }
 }
