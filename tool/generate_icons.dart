@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 const _metadataPath = 'tool/fontawesome-7.3.0-icons.json';
 const _outputPath = 'lib/src/generated_awesome_icons.dart';
-const _libraryPath = 'lib/awesome_icons.dart';
 
 const _fonts = <_FontSpec>[
   _FontSpec('brands400', 'assets/fonts/fa-brands-400.otf', 'brands'),
@@ -203,7 +202,6 @@ void main() {
   buffer.writeln('}');
   Directory('lib/src').createSync(recursive: true);
   File(_outputPath).writeAsStringSync(buffer.toString());
-  _replaceLegacyCatalog();
   stdout.writeln('Generated $count style-qualified icon constants.');
 }
 
@@ -214,32 +212,6 @@ String _upperCamel(String value) => value
           part.isEmpty ? '' : '${part[0].toUpperCase()}${part.substring(1)}',
     )
     .join();
-
-void _replaceLegacyCatalog() {
-  final file = File(_libraryPath);
-  final source = file.readAsStringSync();
-  const generatedPart = "part 'src/generated_awesome_icons.dart';";
-  if (source.contains(generatedPart)) return;
-  const startMarker = '/// Icon constants used by VibeTree';
-  const endMarker =
-      '/// Creates [IconData] values backed by fonts bundled with `awesome_icons`.';
-  final start = source.indexOf(startMarker);
-  final end = source.indexOf(endMarker);
-  if (start < 0 || end < 0 || end <= start) {
-    throw StateError('Could not find the legacy AwesomeIcons catalog markers.');
-  }
-  final withoutCatalog =
-      '${source.substring(0, start)}${source.substring(end)}';
-  const importDirective = "import 'package:flutter/widgets.dart';";
-  final importEnd =
-      withoutCatalog.indexOf(importDirective) + importDirective.length;
-  if (importEnd < importDirective.length) {
-    throw StateError('Could not find the Flutter import.');
-  }
-  file.writeAsStringSync(
-    '${withoutCatalog.substring(0, importEnd)}\n\n$generatedPart${withoutCatalog.substring(importEnd)}',
-  );
-}
 
 Set<int> _readCodePoints(Uint8List bytes) {
   final data = ByteData.sublistView(bytes);

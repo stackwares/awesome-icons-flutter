@@ -80,7 +80,6 @@ abstract final class AwesomeIconFonts {
 /// Duo and Duotone families expose a secondary glyph at
 /// `codePoint + 0x100000`.
 final class AwesomeIconData {
-  /// Creates a glyph for a bundled font.
   const AwesomeIconData(
     this.codePoint, {
     required this.fontFamily,
@@ -88,10 +87,8 @@ final class AwesomeIconData {
     this.matchTextDirection = false,
   });
 
-  /// The primary glyph's Unicode code point.
   final int codePoint;
 
-  /// The font family that contains this glyph.
   final String fontFamily;
 
   /// The package that owns [fontFamily].
@@ -109,7 +106,6 @@ final class AwesomeIconData {
 ///
 /// Icons from any other font family are rendered as a single glyph.
 class AwesomeIcon extends StatelessWidget {
-  /// Creates an icon, rendering both layers for a bundled layered face.
   const AwesomeIcon(
     this.icon, {
     super.key,
@@ -121,25 +117,18 @@ class AwesomeIcon extends StatelessWidget {
     this.applyTextScaling,
   });
 
-  /// The icon to display.
   final AwesomeIconData? icon;
 
-  /// The icon's size.
   final double? size;
 
-  /// The primary icon color.
   final Color? color;
 
-  /// The secondary Duotone-layer color.
   final Color? secondaryColor;
 
-  /// The semantic description announced for the icon.
   final String? semanticLabel;
 
-  /// The icon text direction.
   final TextDirection? textDirection;
 
-  /// Whether this icon follows the ambient text scaler.
   final bool? applyTextScaling;
 
   @override
