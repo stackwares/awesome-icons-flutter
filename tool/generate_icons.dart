@@ -4,23 +4,6 @@ import 'dart:typed_data';
 
 const _metadataPath = 'tool/fontawesome-7.3.0-icons.json';
 const _outputPath = 'lib/src/generated_awesome_icons.dart';
-const _libraryPath = 'lib/awesome_icons.dart';
-
-const _layeredFontFields = <String>{
-  'duotone900',
-  'duotoneLight300',
-  'duotoneRegular400',
-  'duotoneThin100',
-  'jellyDuoRegular400',
-  'notdogDuoSolid900',
-  'sharpDuotoneLight300',
-  'sharpDuotoneRegular400',
-  'sharpDuotoneSolid900',
-  'sharpDuotoneThin100',
-  'slabDuoRegular400',
-  'slabPressDuoRegular400',
-  'utilityDuoSemibold600',
-};
 
 const _fonts = <_FontSpec>[
   _FontSpec('brands400', 'assets/fonts/fa-brands-400.otf', 'brands'),
@@ -194,7 +177,7 @@ void main() {
   }
 
   final buffer = StringBuffer(
-    '''// GENERATED CODE - DO NOT MODIFY BY HAND.\n// Run: dart run tool/generate_icons.dart\n\npart of '../awesome_icons.dart';\n\n/// Style-qualified icon constants generated from Font Awesome 7.3 metadata.\n@staticIconProvider\nabstract final class AwesomeIcons {\n''',
+    '''// GENERATED CODE - DO NOT MODIFY BY HAND.\n// Run: dart run tool/generate_icons.dart\n\npart of '../awesome_icons.dart';\n\n/// Style-qualified icon constants generated from Font Awesome 7.3 metadata.\nabstract final class AwesomeIcons {\n''',
   );
   var count = 0;
   for (final font in _fonts) {
@@ -207,42 +190,18 @@ void main() {
             )
             .toList()
           ..sort();
-    final isLayered = _layeredFontFields.contains(font.fontField);
     for (final codePoint in codePoints) {
       final name = '${font.prefix}${_upperCamel(namesByCodePoint[codePoint]!)}';
-      if (isLayered) {
-        buffer.writeln(
-          '  static const AwesomeIconData $name = AwesomeIconData(',
-        );
-        buffer.writeln('    IconData(');
-        buffer.writeln('      0x${codePoint.toRadixString(16)},');
-        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
-        buffer.writeln('      fontPackage: awesomeIconsPackage,');
-        buffer.writeln('    ),');
-        buffer.writeln('    secondary: IconData(');
-        buffer.writeln('      0x${(codePoint + 0x100000).toRadixString(16)},');
-        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
-        buffer.writeln('      fontPackage: awesomeIconsPackage,');
-        buffer.writeln('    ),');
-        buffer.writeln('  );');
-      } else {
-        buffer.writeln(
-          '  static const AwesomeIconData $name = AwesomeIconData(',
-        );
-        buffer.writeln('    IconData(');
-        buffer.writeln('      0x${codePoint.toRadixString(16)},');
-        buffer.writeln('      fontFamily: AwesomeIconFonts.${font.fontField},');
-        buffer.writeln('      fontPackage: awesomeIconsPackage,');
-        buffer.writeln('    ),');
-        buffer.writeln('  );');
-      }
+      buffer.writeln('  static const AwesomeIconData $name = AwesomeIconData(');
+      buffer.writeln('    0x${codePoint.toRadixString(16)},');
+      buffer.writeln('    fontFamily: AwesomeIconFonts.${font.fontField},');
+      buffer.writeln('  );');
       count++;
     }
   }
   buffer.writeln('}');
   Directory('lib/src').createSync(recursive: true);
   File(_outputPath).writeAsStringSync(buffer.toString());
-  _replaceLegacyCatalog();
   stdout.writeln('Generated $count style-qualified icon constants.');
 }
 
@@ -253,32 +212,6 @@ String _upperCamel(String value) => value
           part.isEmpty ? '' : '${part[0].toUpperCase()}${part.substring(1)}',
     )
     .join();
-
-void _replaceLegacyCatalog() {
-  final file = File(_libraryPath);
-  final source = file.readAsStringSync();
-  const generatedPart = "part 'src/generated_awesome_icons.dart';";
-  if (source.contains(generatedPart)) return;
-  const startMarker = '/// Icon constants used by VibeTree';
-  const endMarker =
-      '/// Creates [IconData] values backed by fonts bundled with `awesome_icons`.';
-  final start = source.indexOf(startMarker);
-  final end = source.indexOf(endMarker);
-  if (start < 0 || end < 0 || end <= start) {
-    throw StateError('Could not find the legacy AwesomeIcons catalog markers.');
-  }
-  final withoutCatalog =
-      '${source.substring(0, start)}${source.substring(end)}';
-  const importDirective = "import 'package:flutter/widgets.dart';";
-  final importEnd =
-      withoutCatalog.indexOf(importDirective) + importDirective.length;
-  if (importEnd < importDirective.length) {
-    throw StateError('Could not find the Flutter import.');
-  }
-  file.writeAsStringSync(
-    '${withoutCatalog.substring(0, importEnd)}\n\n$generatedPart${withoutCatalog.substring(importEnd)}',
-  );
-}
 
 Set<int> _readCodePoints(Uint8List bytes) {
   final data = ByteData.sublistView(bytes);

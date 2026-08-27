@@ -24,8 +24,8 @@ Import the package and select an explicit style-qualified constant:
 ```dart
 import 'package:awesome_icons/awesome_icons.dart';
 
-Icon(AwesomeIcons.jellyRegularStar);
-Icon(AwesomeIcons.solidStar);
+AwesomeIcon(AwesomeIcons.jellyRegularStar);
+AwesomeIcon(AwesomeIcons.solidStar);
 AwesomeIcon(
   AwesomeIcons.duotoneRegularStar,
   color: const Color(0xff7c3aed),
@@ -35,24 +35,31 @@ AwesomeIcon(AwesomeIcons.sharpDuotoneSolidStar);
 AwesomeIcon(AwesomeIcons.slabPressDuoRegularStar);
 ```
 
-`AwesomeIcon` works like Flutter's `Icon`, and additionally draws both layers
-of every bundled `Duo` and `Duotone` face. A missing `secondaryColor` uses the
-primary color at 40% opacity. Non-layered faces can use either `Icon` or
-`AwesomeIcon`.
+`AwesomeIcon` draws both layers of every bundled `Duo` and `Duotone` face.
+A missing `secondaryColor` uses the primary color at 40% opacity. Use
+`AwesomeIcon` for every bundled family, including brands. Flutter's `Icon`
+widget cannot paint these glyphs.
 
 The style prefix matches `AwesomeIconFonts`: for example,
 `jellyRegular`, `duotoneRegular`, `sharpDuotoneSolid`, and
 `utilityDuoSemibold`. The legacy unqualified names are not available.
 
-For a glyph that is not part of Font Awesome's canonical metadata, use an
+For a glyph that is not part of Font Awesome's canonical metadata, pass an
 explicit codepoint:
 
 ```dart
-final customIcon = AwesomeIconData.create(
+const customIcon = AwesomeIconData(
   0xf005,
   fontFamily: AwesomeIconFonts.jellyRegular400,
 );
 ```
+
+## Font assets
+
+`awesome_icons` does not construct Flutter `IconData`. Flutter's icon
+tree-shaker therefore leaves these fonts alone, and the bundled OTFs ship
+in full. You do not need `--no-tree-shake-icons` for this package.
+Material and Cupertino icons still tree-shake as usual.
 
 ## Regenerate the catalog
 
@@ -68,15 +75,7 @@ dart format lib tool test
 flutter test
 ```
 
-## Tree-shaking support
-
-`awesome_icons` fully supports Flutter's icon font tree-shaking:
-- All bundled glyphs are declared as `static const AwesomeIconData` under `@staticIconProvider`.
-- `AwesomeIconData` extends Flutter's `IconData`, allowing Flutter's `const_finder` and `IconTreeShaker` to automatically discover used icons and subset font assets during release and profile builds.
-- You do **not** need to pass `--no-tree-shake-icons` when building your application.
-
 ## License and distribution
 
 Some bundled Font Awesome style families are nonstandard. Confirm your Font
 Awesome license before copying, publishing, or redistributing these assets.
-

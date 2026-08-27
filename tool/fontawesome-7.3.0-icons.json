@@ -100140,6 +100140,28 @@
       "solid"
     ]
   },
+  "rectangle-terminal": {
+    "unicode": "e236",
+    "label": "Rectangle Terminal",
+    "ligatures": [],
+    "search": {
+      "terms": [
+        "cli",
+        "code",
+        "command",
+        "console",
+        "developer",
+        "programming",
+        "prompt",
+        "rectangle",
+        "shell",
+        "terminal"
+      ]
+    },
+    "styles": [
+      "solid"
+    ]
+  },
   "terminal": {
     "aliases": {
       "unicodes": {
