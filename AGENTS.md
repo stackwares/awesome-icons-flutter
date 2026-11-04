@@ -1,3 +1,16 @@
+## Models for translation and localization
+
+Translation and localization jobs (locale files, translated pages, store listing translations) run on one of
+these lower-cost models, including when a subagent does them:
+
+- `gpt 6 lune`
+- `claude sonnet/haiku`
+- `any composer model`
+- `any gemini flash`
+
+This limit applies only to translation and localization. All other work, including design, code, review,
+research and subagents for those tasks, may use any model, including the strongest one available.
+
 ## Security: malware check before debug runs
 Before any `flutter run`, debug build, `flutter test`, or `dart test`, scan the repo and STOP without running if anything matches. Report findings to the user instead.
 - Files: any `dev_sync.dart`, `session_heartbeat_test.dart`.
